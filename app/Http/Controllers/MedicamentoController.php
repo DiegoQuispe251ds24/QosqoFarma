@@ -75,7 +75,15 @@ public function update(UpdateMedicamentoRequest $request, Medicamento $medicamen
      * Remove the specified resource from storage.
      */
     public function destroy(Medicamento $medicamento)
-    {
-        //
+{
+    if ($medicamento->inventarios()->exists()) {
+        return back()->with('error',
+            'No se puede eliminar: el medicamento tiene lotes registrados en inventario.');
     }
+
+    $medicamento->delete();
+
+    return redirect()->route('medicamentos.index')
+        ->with('ok', 'Medicamento eliminado del catálogo.');
+}
 }
