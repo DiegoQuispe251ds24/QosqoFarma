@@ -21,3 +21,14 @@ Proyecto integrador de **DSI406 · Tecnología Backend** – IES Público Túpac
 
 ## Autor
 - Diego Quispe
+
+
+
+## Datos de prueba
+Comando: `php artisan migrate:fresh --seed`
+
+| Usuario | Rol | Establecimiento | Contraseña |
+| :--- | :--- | :--- | :--- |
+| `admin@qosqofarma.test` | `ADMIN_CENTRAL` | Global (Cusco) | `password` |
+| `quimico@qosqofarma.test` | `QF` | Hospital Regional del Cusco | `password` |
+| `medico@qosqofarma.test` | `MEDICO` | Hospital Regional del Cusco | `password` |
