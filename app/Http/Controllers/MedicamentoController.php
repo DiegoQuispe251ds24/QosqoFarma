@@ -41,35 +41,35 @@ class MedicamentoController extends Controller
 
 public function store(StoreMedicamentoRequest $request)
 {
-    Medicamento::create($request->validated());
+    $medicamento = Medicamento::create($request->validated());
 
-    return redirect()->route('medicamentos.index')
+    return redirect()->route('medicamentos.show', $medicamento)
         ->with('ok', 'Medicamento registrado correctamente.');
 }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Medicamento $medicamento)
-    {
-        //
-    }
+public function show(Medicamento $medicamento)
+{
+    $inventarios = $medicamento->inventarios()
+        ->with('establecimiento')
+        ->latest('fecha_vencimiento')
+        ->take(5)
+        ->get();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Medicamento $medicamento)
-    {
-        //
-    }
+    return view('medicamentos.show', compact('medicamento', 'inventarios'));
+}
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateMedicamentoRequest $request, Medicamento $medicamento)
-    {
-        //
-    }
+public function edit(Medicamento $medicamento)
+{
+    return view('medicamentos.edit', compact('medicamento'));
+}
+
+public function update(UpdateMedicamentoRequest $request, Medicamento $medicamento)
+{
+    $medicamento->update($request->validated());
+
+    return redirect()->route('medicamentos.show', $medicamento)
+        ->with('ok', 'Datos del medicamento actualizados.');
+}
 
     /**
      * Remove the specified resource from storage.
