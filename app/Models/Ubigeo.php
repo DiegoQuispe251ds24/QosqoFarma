@@ -10,7 +10,7 @@ class Ubigeo extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['codigo', 'departamento', 'provincia', 'distrito'];
+  protected $fillable = ['codigo', 'nombre', 'tipo', 'padre_id'];
 
     public function establecimientos(): HasMany
     {

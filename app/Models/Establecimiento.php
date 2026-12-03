@@ -11,16 +11,18 @@ class Establecimiento extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['ubigeo_id', 'ruc', 'nombre', 'direccion', 'activo'];
+    protected $fillable = [
+        'codigo', 'nombre', 'distrito_id', 'nivel_atencion', 'lat', 'lng', 'activo',
+    ];
 
     protected function casts(): array
     {
-        return ['activo' => 'boolean'];
+        return ['activo' => 'boolean', 'lat' => 'float', 'lng' => 'float'];
     }
 
-    public function ubigeo(): BelongsTo
+    public function distrito(): BelongsTo
     {
-        return $this->belongsTo(Ubigeo::class);
+        return $this->belongsTo(Ubigeo::class, 'distrito_id');
     }
 
     public function usuarios(): HasMany

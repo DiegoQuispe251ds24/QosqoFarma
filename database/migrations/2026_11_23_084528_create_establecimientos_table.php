@@ -6,20 +6,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('establecimientos', function (Blueprint $table) {
             $table->id();
+            $table->string('codigo', 15)->unique();
+            $table->string('nombre', 150);
+            $table->foreignId('distrito_id')->constrained('ubigeos')->restrictOnDelete();
+            $table->enum('nivel_atencion', ['I-1', 'I-2', 'I-3', 'I-4', 'II-1', 'II-2', 'III-1']);
+            $table->decimal('lat', 10, 7)->nullable();
+            $table->decimal('lng', 10, 7)->nullable();
+            $table->boolean('activo')->default(true);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('establecimientos');
