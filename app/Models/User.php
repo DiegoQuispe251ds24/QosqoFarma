@@ -16,7 +16,11 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
+
+    protected $attributes = [
+        'activo' => true,
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -27,7 +31,8 @@ use HasApiTokens, HasFactory, Notifiable;
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
+            'activo'            => 'boolean',
         ];
     }
 
@@ -50,5 +55,5 @@ use HasApiTokens, HasFactory, Notifiable;
     public function establecimiento()
     {
         return $this->belongsTo(Establecimiento::class);
-    }   
+    }
 }

@@ -29,6 +29,7 @@
                     <li><a href="{{ route('medicamentos.index') }}">Medicamentos</a></li>
                     @if (auth()->user()->tieneRol('ADMIN_CENTRAL'))
                         <li><a href="{{ route('establecimientos.index') }}">Establecimientos</a></li>
+                        <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
                     @endif
                 </ul>
                 <ul>

@@ -4,6 +4,7 @@ use App\Http\Controllers\EstablecimientoController;
 use App\Http\Controllers\MedicamentoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UsuarioController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [SesionController::class, 'create'])
@@ -32,6 +33,9 @@ Route::middleware('auth')->group(function () {
 
     // Administrador Central y Químico Farmacéutico
     Route::middleware('rol:ADMIN_CENTRAL,QF')->group(function () {
+        Route::resource('usuarios', UsuarioController::class)
+            ->parameters(['usuarios' => 'usuario'])
+            ->except(['show']);
         Route::resource('medicamentos', MedicamentoController::class)
             ->only(['create', 'store', 'edit', 'update']);
     });
