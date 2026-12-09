@@ -2,33 +2,22 @@
 
 namespace Database\Factories;
 
-use App\Models\Ubigeo;
 use App\Models\Establecimiento;
+use App\Models\Ubigeo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Establecimiento>
- */
 class EstablecimientoFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
-{
-    return [
-        'ubigeo_id' => Ubigeo::factory(),
-        'ruc'       => fake()->unique()->numerify('20#########'),
-        'nombre'    => 'Botica ' . fake()->company(),
-        'direccion' => fake()->streetAddress() . ', Cusco',
-        'activo'    => true,
-    ];
-}
-
-public function inactivo(): static
-{
-    return $this->state(fn () => ['activo' => false]);
-}
+    {
+        return [
+            'codigo'         => fake()->unique()->numerify('0000####'),
+            'nombre'         => 'C.S. ' . fake()->unique()->city(),
+            'distrito_id'    => Ubigeo::inRandomOrder()->value('id') ?? Ubigeo::factory(),
+            'nivel_atencion' => fake()->randomElement(Establecimiento::NIVELES_ATENCION),
+            'lat'            => fake()->latitude(-13.60, -13.45),
+            'lng'            => fake()->longitude(-72.05, -71.85),
+            'activo'         => true,
+        ];
+    }
 }

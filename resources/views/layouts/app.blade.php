@@ -21,7 +21,7 @@
             <ul>
                 <li><a href="{{ route('inicio') }}">Inicio</a></li>
                 <li><a href="{{ route('medicamentos.index') }}">Medicamentos</a></li>
-                <li><a href="#">Establecimientos</a></li>
+                <li><a href="{{ route('establecimientos.index') }}">Establecimientos</a></li>
                 <li><a href="#">Inventarios</a></li>
             </ul>
         </nav>

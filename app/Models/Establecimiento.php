@@ -14,6 +14,11 @@ class Establecimiento extends Model
     protected $fillable = [
         'codigo', 'nombre', 'distrito_id', 'nivel_atencion', 'lat', 'lng', 'activo',
     ];
+    public const NIVELES_ATENCION = [
+        'I-1', 'I-2', 'I-3', 'I-4',
+        'II-1', 'II-2',
+        'III-1', 'III-2',
+    ];
 
     protected function casts(): array
     {
