@@ -10,6 +10,8 @@
         .aviso-error { border-left: 6px solid #b3261e; }
         .acciones    { display: flex; gap: 1rem; align-items: center; }
         .acciones form { margin: 0; }
+        .estado-activo   { background: #e6f2ea; color: #2f7d52; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        .estado-inactivo { background: #f6e3e3; color: #b3261e; padding: 0.15rem 0.45rem; border-radius: 4px; }
     </style>
 </head>
 <body>

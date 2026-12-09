@@ -5,15 +5,37 @@ namespace App\Http\Controllers;
 use App\Models\Establecimiento;
 use App\Http\Requests\StoreEstablecimientoRequest;
 use App\Http\Requests\UpdateEstablecimientoRequest;
+use Illuminate\Http\Request;
 
 class EstablecimientoController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $buscar = trim($request->input('buscar', ''));
+        $nivel  = $request->input('nivel_atencion');
+        $estado = $request->input('estado', 'activos');
+
+        $establecimientos = Establecimiento::query()
+            ->with('distrito')
+            ->deNivel($nivel)
+            ->when($estado === 'activos', fn ($q) => $q->activos())
+            ->when($estado === 'inactivos', fn ($q) => $q->where('activo', false))
+            ->when($buscar, function ($q, $buscar) {
+                $q->where(function ($q) use ($buscar) {
+                    $q->where('nombre', 'ilike', "%$buscar%")
+                      ->orWhere('codigo', 'ilike', "$buscar%");
+                });
+            })
+            ->withCount('inventarios')
+            ->orderBy('nombre')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('establecimientos.index',
+            compact('establecimientos', 'buscar', 'nivel', 'estado'));
     }
 
     /**

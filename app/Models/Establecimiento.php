@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class Establecimiento extends Model
 {
@@ -18,7 +19,20 @@ class Establecimiento extends Model
         'I-1', 'I-2', 'I-3', 'I-4',
         'II-1', 'II-2',
         'III-1', 'III-2',
+        
+        
     ];
+    public function scopeActivos(Builder $consulta): void
+    {
+        $consulta->where('activo', true);
+    }
+
+    public function scopeDeNivel(Builder $consulta, ?string $nivel): void
+    {
+        if ($nivel) {
+            $consulta->where('nivel_atencion', $nivel);
+        }
+    }
 
     protected function casts(): array
     {
