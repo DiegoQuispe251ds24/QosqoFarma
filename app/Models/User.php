@@ -30,4 +30,25 @@ use HasApiTokens, HasFactory, Notifiable;
             'password' => 'hashed',
         ];
     }
+
+    public const ROLES = [
+        'ADMIN_CENTRAL' => 'Administrador Central',
+        'QF'            => 'Químico Farmacéutico',
+        'MEDICO'        => 'Médico / Personal de salud',
+    ];
+
+    public function tieneRol(string ...$roles): bool
+    {
+        return in_array($this->rol, $roles, true);
+    }
+
+    public function nombreRol(): string
+    {
+        return self::ROLES[$this->rol] ?? 'Sin rol';
+    }
+
+    public function establecimiento()
+    {
+        return $this->belongsTo(Establecimiento::class);
+    }   
 }
