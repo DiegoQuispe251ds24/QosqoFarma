@@ -104,6 +104,26 @@ class EstablecimientoController extends Controller
             ->with('ok', 'Datos del establecimiento actualizados.');
     }
 
+    public function cambiarEstado(Establecimiento $establecimiento)
+    {
+        $establecimiento->update(['activo' => ! $establecimiento->activo]);
+
+        if ($establecimiento->activo) {
+            return back()->with('ok', 'Establecimiento activado.');
+        }
+
+        $lotesActivos = $establecimiento->inventarios()
+            ->where('stock', '>', 0)
+            ->count();
+
+        $aviso = 'Establecimiento desactivado: ya no recibirá nuevas asignaciones (RN04).';
+        if ($lotesActivos > 0) {
+            $aviso .= " Tiene $lotesActivos lotes con stock en inventario por redistribuir.";
+        }
+
+        return back()->with('ok', $aviso);
+    }
+
     /**
      * Remove the specified resource from storage.
      */
