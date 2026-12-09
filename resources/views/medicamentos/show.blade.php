@@ -29,13 +29,19 @@
     @endforelse
 
     <div class="acciones">
-        <a href="{{ route('medicamentos.edit', $medicamento) }}" role="button">Editar</a>
-        <form method="POST" action="{{ route('medicamentos.destroy', $medicamento) }}"
-      onsubmit="return confirm('¿Eliminar este medicamento del catálogo?')">
-    @csrf
-    @method('DELETE')
-    <button type="submit" class="secondary">Eliminar</button>
-</form>
+        @if (auth()->user()->tieneRol('ADMIN_CENTRAL', 'QF'))
+            <a href="{{ route('medicamentos.edit', $medicamento) }}" role="button">Editar</a>
+        @endif
+
+        @if (auth()->user()->tieneRol('ADMIN_CENTRAL'))
+            <form method="POST" action="{{ route('medicamentos.destroy', $medicamento) }}"
+                  onsubmit="return confirm('¿Eliminar este medicamento del catálogo?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="secondary">Eliminar</button>
+            </form>
+        @endif
+
         <a href="{{ route('medicamentos.index') }}">Volver al listado</a>
     </div>
 @endsection

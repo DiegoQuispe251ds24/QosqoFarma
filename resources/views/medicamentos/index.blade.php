@@ -14,9 +14,11 @@
         <button type="submit">Buscar</button>
     </form>
 
-    <p>
-        <a href="{{ route('medicamentos.create') }}" role="button">+ Registrar medicamento</a>
-    </p>
+   @if (auth()->user()->tieneRol('ADMIN_CENTRAL', 'QF'))
+        <p>
+            <a href="{{ route('medicamentos.create') }}" role="button">+ Registrar medicamento</a>
+        </p>
+    @endif
 
     <table>
         <thead>
