@@ -71,23 +71,37 @@ class EstablecimientoController extends Controller
      */
     public function show(Establecimiento $establecimiento)
     {
-        //
+        $inventarios = $establecimiento->inventarios()
+            ->with('medicamento')
+            ->orderBy('fecha_vencimiento')
+            ->take(10)
+            ->get();
+
+        $usuarios = $establecimiento->users()
+            ->orderBy('name')
+            ->get();
+
+        return view('establecimientos.show', [
+            'establecimiento' => $establecimiento->load('distrito'),
+            'inventarios'     => $inventarios,
+            'usuarios'        => $usuarios,
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Establecimiento $establecimiento)
     {
-        //
+        return view('establecimientos.edit', [
+            'establecimiento' => $establecimiento,
+            'distritos'       => $this->distritosDisponibles(),
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateEstablecimientoRequest $request, Establecimiento $establecimiento)
     {
-        //
+        $establecimiento->update($request->validated());
+
+        return redirect()->route('establecimientos.show', $establecimiento)
+            ->with('ok', 'Datos del establecimiento actualizados.');
     }
 
     /**

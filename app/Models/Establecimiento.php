@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\User;
 
 class Establecimiento extends Model
 {
@@ -42,6 +43,11 @@ class Establecimiento extends Model
     public function distrito(): BelongsTo
     {
         return $this->belongsTo(Ubigeo::class, 'distrito_id');
+    }
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
     }
 
     public function usuarios(): HasMany
