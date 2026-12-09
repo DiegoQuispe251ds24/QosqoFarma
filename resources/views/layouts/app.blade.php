@@ -12,6 +12,8 @@
         .acciones form { margin: 0; }
         .estado-activo   { background: #e6f2ea; color: #2f7d52; padding: 0.15rem 0.45rem; border-radius: 4px; }
         .estado-inactivo { background: #f6e3e3; color: #b3261e; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        nav form   { margin: 0; }
+        nav button { margin: 0; padding: .35rem .9rem; }
     </style>
 </head>
 <body>
@@ -20,12 +22,23 @@
             <ul>
                 <li><strong><a href="{{ route('inicio') }}">QosqoFarma</a></strong></li>
             </ul>
-            <ul>
-                <li><a href="{{ route('inicio') }}">Inicio</a></li>
-                <li><a href="{{ route('medicamentos.index') }}">Medicamentos</a></li>
-                <li><a href="{{ route('establecimientos.index') }}">Establecimientos</a></li>
-                <li><a href="#">Inventarios</a></li>
-            </ul>
+
+            @auth
+                <ul>
+                    <li><a href="{{ route('inicio') }}">Inicio</a></li>
+                    <li><a href="{{ route('medicamentos.index') }}">Medicamentos</a></li>
+                    <li><a href="{{ route('establecimientos.index') }}">Establecimientos</a></li>
+                </ul>
+                <ul>
+                    <li><small>{{ auth()->user()->name }} · {{ auth()->user()->nombreRol() }}</small></li>
+                    <li>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="secondary outline">Salir</button>
+                        </form>
+                    </li>
+                </ul>
+            @endauth
         </nav>
     </header>
 
