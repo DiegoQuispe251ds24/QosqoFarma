@@ -6,6 +6,8 @@ use App\Models\Establecimiento;
 use App\Http\Requests\StoreEstablecimientoRequest;
 use App\Http\Requests\UpdateEstablecimientoRequest;
 use Illuminate\Http\Request;
+use App\Models\Ubigeo;
+
 
 class EstablecimientoController extends Controller
 {
@@ -43,15 +45,25 @@ class EstablecimientoController extends Controller
      */
     public function create()
     {
-        //
+        return view('establecimientos.create', [
+            'establecimiento' => new Establecimiento(),
+            'distritos'       => $this->distritosDisponibles(),
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreEstablecimientoRequest $request)
     {
-        //
+        Establecimiento::create($request->validated());
+
+        return redirect()->route('establecimientos.index')
+            ->with('ok', 'Establecimiento registrado correctamente.');
+    }
+
+    private function distritosDisponibles()
+    {
+        return Ubigeo::whereNotNull('padre_id')
+            ->orderBy('nombre')
+            ->get();
     }
 
     /**
