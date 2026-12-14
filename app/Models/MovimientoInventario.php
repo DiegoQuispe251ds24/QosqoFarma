@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Auth;
 
 class MovimientoInventario extends Model
 {
@@ -98,7 +99,7 @@ class MovimientoInventario extends Model
             'inventario_id'      => $inventario->id,
             'establecimiento_id' => $inventario->establecimiento_id,
             'medicamento_id'     => $inventario->medicamento_id,
-            'user_id'            => $userId ?? auth()->id(),
+            'user_id'            => $userId ?? Auth::id(),
             'dispensacion_id'    => $dispensacionId,
             'tipo'               => $tipo,
             'cantidad'           => $cantidad,
