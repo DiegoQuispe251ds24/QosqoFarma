@@ -15,27 +15,39 @@
         .estado-inactivo { background: #f6e3e3; color: #b3261e; padding: 0.15rem 0.45rem; border-radius: 4px; }
         .top-bar {
             width: 100%;
-            padding: 0.2rem 1.25rem;
+            padding: 0.25rem 1rem;
             border-bottom: 1px solid #e5ecf2;
             background: #ffffff;
             margin-bottom: 1.5rem;
         }
+        .top-bar nav {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
         .top-bar nav > ul:first-child li:first-child { padding-left: 0; }
         .top-bar nav > ul:last-child li:last-child   { padding-right: 0; }
-        .user-badge { white-space: nowrap; }
+        .top-bar nav ul li a {
+            font-size: 0.92rem;
+            padding: 0.4rem 0.45rem;
+        }
+        .user-badge {
+            text-align: right;
+            line-height: 1.2;
+            max-width: 190px;
+        }
         nav form   { margin: 0; }
-        nav button { margin: 0; padding: .35rem .9rem; }
+        nav button { margin: 0; padding: .35rem .8rem; font-size: 0.88rem; }
         nav a.activa {
             font-weight: 700;
             border-bottom: 3px solid var(--pico-primary, #0172ad);
             border-radius: 0;
             padding-bottom: 0.35rem;
         }
-        .brand-link { text-decoration: none; display: inline-flex; align-items: center; padding: 0; }
-        .qf-logo { display: inline-flex; align-items: center; gap: 0.6rem; line-height: 1.15; }
+        .brand-link { text-decoration: none; display: inline-flex; align-items: center; padding: 0 !important; }
+        .qf-logo { display: inline-flex; align-items: center; gap: 0.55rem; line-height: 1.15; }
         .qf-logo svg { flex-shrink: 0; box-shadow: 0 2px 6px rgba(1, 114, 173, 0.22); border-radius: 12px; }
         .qf-logo__text { display: flex; flex-direction: column; }
-        .qf-logo__name { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; color: #0f2942; }
+        .qf-logo__name { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; color: #0f2942; }
         .qf-logo__name strong { color: #0172ad; font-weight: 800; }
         .qf-logo--lg .qf-logo__name { font-size: 1.55rem; }
         .qf-logo__sub { font-size: 0.78rem; opacity: 0.85; margin-top: 0.15rem; }
