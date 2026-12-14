@@ -8,6 +8,7 @@ use App\Models\Establecimiento;
 use App\Models\Inventario;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Models\Medicamento;
 
 class InventarioController extends Controller
 {
@@ -54,14 +55,37 @@ class InventarioController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        // Bloque C
+        $usuario = $request->user();
+
+        $inventario = new Inventario([
+            'establecimiento_id' => $usuario->tieneRol('QF')
+                ? $usuario->establecimiento_id
+                : $request->query('establecimiento'),
+            'medicamento_id'     => $request->query('medicamento'),
+        ]);
+
+        return view('inventarios.create', $this->datosFormulario($inventario));
     }
 
     public function store(StoreInventarioRequest $request)
     {
-        // Bloque C
+        $inventario = Inventario::create($request->validated() + [
+            'estado' => 'disponible',
+        ]);
+
+        return redirect()->route('inventarios.show', $inventario)
+            ->with('ok', "Lote {$inventario->lote} registrado correctamente.");
+    }
+
+    private function datosFormulario(Inventario $inventario): array
+    {
+        return [
+            'inventario'       => $inventario,
+            'establecimientos' => Establecimiento::activos()->orderBy('nombre')->get(),
+            'medicamentos'     => Medicamento::orderBy('nombre_generico')->get(),
+        ];
     }
 
     public function show(Inventario $inventario)
