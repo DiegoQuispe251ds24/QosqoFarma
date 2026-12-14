@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Inventario;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class InventarioRequest extends FormRequest
 {
@@ -62,5 +64,32 @@ class InventarioRequest extends FormRequest
             'precio_unitario.numeric'       => 'El precio unitario debe ser numérico.',
             'precio_unitario.min'           => 'El precio unitario debe ser mayor a S/ 0.00.',
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $actual = $this->route('inventario'); // null al crear, el lote al editar
+
+            $duplicado = Inventario::query()
+                ->queSeCruzan(
+                    (int) $this->input('establecimiento_id'),
+                    (int) $this->input('medicamento_id'),
+                    (string) $this->input('lote')
+                )
+                ->when($actual, fn ($q) => $q->whereKeyNot($actual->getKey()))
+                ->exists();
+
+            if ($duplicado) {
+                $validator->errors()->add(
+                    'lote',
+                    'Este establecimiento ya tiene registrado ese número de lote para el medicamento seleccionado (RN02).'
+                );
+            }
+        });
     }
 }
