@@ -37,6 +37,7 @@
                         <li><a href="{{ route('establecimientos.index') }}">Establecimientos</a></li>
                         <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
                     @endif
+                    <li><a href="{{ route('inventarios.index') }}">Inventarios</a></li>
                 </ul>
                 <ul>
                     <li><small>{{ auth()->user()->name }} · {{ auth()->user()->nombreRol() }}</small></li>
@@ -46,6 +47,7 @@
                             <button type="submit" class="secondary outline">Salir</button>
                         </form>
                     </li>
+                    
                 </ul>
             @endauth
         </nav>

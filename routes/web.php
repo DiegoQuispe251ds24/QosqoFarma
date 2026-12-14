@@ -1,10 +1,11 @@
 <?php
 
 use App\Http\Controllers\EstablecimientoController;
+use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\MedicamentoController;
 use App\Http\Controllers\SesionController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UsuarioController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [SesionController::class, 'create'])
@@ -29,18 +30,28 @@ Route::middleware('auth')->group(function () {
         Route::patch('establecimientos/{establecimiento}/estado',
             [EstablecimientoController::class, 'cambiarEstado'])
             ->name('establecimientos.estado');
+
+        Route::resource('usuarios', UsuarioController::class)
+            ->parameters(['usuarios' => 'usuario'])
+            ->except(['show']);
     });
 
     // Administrador Central y Químico Farmacéutico
     Route::middleware('rol:ADMIN_CENTRAL,QF')->group(function () {
-        Route::resource('usuarios', UsuarioController::class)
-            ->parameters(['usuarios' => 'usuario'])
-            ->except(['show']);
         Route::resource('medicamentos', MedicamentoController::class)
             ->only(['create', 'store', 'edit', 'update']);
+
+        Route::resource('inventarios', InventarioController::class)
+            ->only(['create', 'store', 'edit', 'update']);
+        Route::patch('inventarios/{inventario}/estado',
+            [InventarioController::class, 'cambiarEstado'])
+            ->name('inventarios.estado');
     });
 
     // Cualquier usuario autenticado (lectura al final)
     Route::resource('medicamentos', MedicamentoController::class)
+        ->only(['index', 'show']);
+
+    Route::resource('inventarios', InventarioController::class)
         ->only(['index', 'show']);
 });
