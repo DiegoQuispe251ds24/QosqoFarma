@@ -3,6 +3,7 @@
 use App\Http\Controllers\EstablecimientoController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\MedicamentoController;
+use App\Http\Controllers\SemaforoController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -54,4 +55,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('inventarios', InventarioController::class)
         ->only(['index', 'show']);
+
+    Route::get('/semaforo', [SemaforoController::class, 'index'])
+        ->name('semaforo.index');
 });

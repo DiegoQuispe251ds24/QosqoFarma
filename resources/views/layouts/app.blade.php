@@ -20,6 +20,10 @@
         .est-agotado    { background: #ececec; color: #4a4a4a; padding: 0.15rem 0.45rem; border-radius: 4px; }
         .est-vencido    { background: #f6e3e3; color: #b3261e; padding: 0.15rem 0.45rem; border-radius: 4px; }
         .est-retirado   { background: #f6e3e3; color: #7a1c16; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        .sem-rojo    { border-left: 5px solid #b3261e; }
+        .sem-ambar   { border-left: 5px solid #d97706; }
+        .sem-verde   { border-left: 5px solid #1f6b45; }
+        .sem-critico { border-left: 5px solid #2d5b8a; }
     </style>
 </head>
 <body>
@@ -38,6 +42,7 @@
                         <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
                     @endif
                     <li><a href="{{ route('inventarios.index') }}">Inventarios</a></li>
+                    <li><a href="{{ route('semaforo.index') }}">Semáforo</a></li>
                 </ul>
                 <ul>
                     <li><small>{{ auth()->user()->name }} · {{ auth()->user()->nombreRol() }}</small></li>
