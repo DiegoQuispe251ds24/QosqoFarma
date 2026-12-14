@@ -66,8 +66,8 @@
             <tr>
                 <td><code>{{ $inv->lote }}</code></td>
                 <td>
-                    {{ $inv->medicamento->nombre_generico }}
-                    <small>{{ $inv->medicamento->concentracion }}</small>
+                    <strong>{{ $inv->medicamento->nombre_generico }}</strong> {{ $inv->medicamento->concentracion }}
+                    <br><small>{{ $inv->medicamento->forma_farmaceutica }}</small>
                 </td>
                 <td>{{ $inv->establecimiento->nombre }}</td>
                 <td>{{ $inv->fecha_vencimiento->format('d/m/Y') }}</td>

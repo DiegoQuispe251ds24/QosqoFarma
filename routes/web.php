@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DispensacionController;
 use App\Http\Controllers\EstablecimientoController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\KardexController;
@@ -48,6 +49,10 @@ Route::middleware('auth')->group(function () {
         Route::patch('inventarios/{inventario}/estado',
             [InventarioController::class, 'cambiarEstado'])
             ->name('inventarios.estado');
+
+        Route::resource('dispensaciones', DispensacionController::class)
+            ->parameters(['dispensaciones' => 'dispensacion'])
+            ->only(['create', 'store']);
     });
 
     // Cualquier usuario autenticado (lectura al final)
@@ -55,6 +60,10 @@ Route::middleware('auth')->group(function () {
         ->only(['index', 'show']);
 
     Route::resource('inventarios', InventarioController::class)
+        ->only(['index', 'show']);
+
+    Route::resource('dispensaciones', DispensacionController::class)
+        ->parameters(['dispensaciones' => 'dispensacion'])
         ->only(['index', 'show']);
 
     Route::get('/semaforo', [SemaforoController::class, 'index'])
