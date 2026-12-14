@@ -6,9 +6,10 @@ use App\Http\Requests\StoreInventarioRequest;
 use App\Http\Requests\UpdateInventarioRequest;
 use App\Models\Establecimiento;
 use App\Models\Inventario;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use App\Models\Medicamento;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class InventarioController extends Controller
 {
@@ -79,6 +80,58 @@ class InventarioController extends Controller
             ->with('ok', "Lote {$inventario->lote} registrado correctamente.");
     }
 
+    public function show(Inventario $inventario)
+    {
+        Gate::authorize('view', $inventario);
+
+        $inventario->load(['establecimiento', 'medicamento']);
+
+        return view('inventarios.show', [
+            'inventario' => $inventario,
+        ]);
+    }
+
+    public function edit(Inventario $inventario)
+    {
+        Gate::authorize('update', $inventario);
+
+        return view('inventarios.edit', $this->datosFormulario($inventario));
+    }
+
+    public function update(UpdateInventarioRequest $request, Inventario $inventario)
+    {
+        Gate::authorize('update', $inventario);
+
+        $inventario->update($request->validated());
+
+        return redirect()->route('inventarios.show', $inventario)
+            ->with('ok', "Lote {$inventario->lote} actualizado correctamente.");
+    }
+
+    public function cambiarEstado(Request $request, Inventario $inventario)
+    {
+        Gate::authorize('cambiarEstado', $inventario);
+
+        $permitidas = $inventario->transicionesPermitidas();
+
+        $datos = $request->validate([
+            'estado' => ['required', Rule::in($permitidas)],
+        ], [
+            'estado.required' => 'Selecciona el nuevo estado.',
+            'estado.in'       => 'La transición de estado solicitada no está permitida (RN05).',
+        ]);
+
+        $actualizacion = ['estado' => $datos['estado']];
+        if ($datos['estado'] === 'agotado') {
+            $actualizacion['stock'] = 0;
+        }
+
+        $inventario->update($actualizacion);
+
+        return redirect()->route('inventarios.show', $inventario)
+            ->with('ok', "Estado del lote {$inventario->lote} actualizado a " . ucfirst(str_replace('_', ' ', $datos['estado'])) . '.');
+    }
+
     private function datosFormulario(Inventario $inventario): array
     {
         return [
@@ -86,25 +139,5 @@ class InventarioController extends Controller
             'establecimientos' => Establecimiento::activos()->orderBy('nombre')->get(),
             'medicamentos'     => Medicamento::orderBy('nombre_generico')->get(),
         ];
-    }
-
-    public function show(Inventario $inventario)
-    {
-        // Bloque E
-    }
-
-    public function edit(Inventario $inventario)
-    {
-        // Bloque E
-    }
-
-    public function update(UpdateInventarioRequest $request, Inventario $inventario)
-    {
-        // Bloque E
-    }
-
-    public function cambiarEstado(Request $request, Inventario $inventario)
-    {
-        // Bloque E
     }
 }
