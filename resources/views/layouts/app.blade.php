@@ -14,6 +14,12 @@
         .estado-inactivo { background: #f6e3e3; color: #b3261e; padding: 0.15rem 0.45rem; border-radius: 4px; }
         nav form   { margin: 0; }
         nav button { margin: 0; padding: .35rem .9rem; }
+        .est-disponible { background: #e6f2ea; color: #1f6b45; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        .est-por_vencer { background: #fbf4e6; color: #8a5a00; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        .est-cuarentena { background: #e8f0f8; color: #2d5b8a; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        .est-agotado    { background: #ececec; color: #4a4a4a; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        .est-vencido    { background: #f6e3e3; color: #b3261e; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        .est-retirado   { background: #f6e3e3; color: #7a1c16; padding: 0.15rem 0.45rem; border-radius: 4px; }
     </style>
 </head>
 <body>
