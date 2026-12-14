@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DispensacionController;
 use App\Http\Controllers\EstablecimientoController;
+use App\Http\Controllers\InicioController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\KardexController;
 use App\Http\Controllers\MedicamentoController;
@@ -19,7 +20,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', fn () => view('inicio'))->name('inicio');
+    Route::get('/', [InicioController::class, 'index'])
+        ->name('inicio');
     Route::post('/logout', [SesionController::class, 'destroy'])
         ->name('logout');
 

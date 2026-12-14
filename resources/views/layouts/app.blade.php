@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('titulo', 'QosqoFarma') · QosqoFarma</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
     <style>
         .aviso-ok    { border-left: 6px solid #2f7d52; }
@@ -12,8 +13,35 @@
         .acciones form { margin: 0; }
         .estado-activo   { background: #e6f2ea; color: #2f7d52; padding: 0.15rem 0.45rem; border-radius: 4px; }
         .estado-inactivo { background: #f6e3e3; color: #b3261e; padding: 0.15rem 0.45rem; border-radius: 4px; }
+        .top-bar {
+            width: 100%;
+            padding: 0.2rem 1.25rem;
+            border-bottom: 1px solid #e5ecf2;
+            background: #ffffff;
+            margin-bottom: 1.5rem;
+        }
+        .top-bar nav > ul:first-child li:first-child { padding-left: 0; }
+        .top-bar nav > ul:last-child li:last-child   { padding-right: 0; }
+        .user-badge { white-space: nowrap; }
         nav form   { margin: 0; }
         nav button { margin: 0; padding: .35rem .9rem; }
+        nav a.activa {
+            font-weight: 700;
+            border-bottom: 3px solid var(--pico-primary, #0172ad);
+            border-radius: 0;
+            padding-bottom: 0.35rem;
+        }
+        .brand-link { text-decoration: none; display: inline-flex; align-items: center; padding: 0; }
+        .qf-logo { display: inline-flex; align-items: center; gap: 0.6rem; line-height: 1.15; }
+        .qf-logo svg { flex-shrink: 0; box-shadow: 0 2px 6px rgba(1, 114, 173, 0.22); border-radius: 12px; }
+        .qf-logo__text { display: flex; flex-direction: column; }
+        .qf-logo__name { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; color: #0f2942; }
+        .qf-logo__name strong { color: #0172ad; font-weight: 800; }
+        .qf-logo--lg .qf-logo__name { font-size: 1.55rem; }
+        .qf-logo__sub { font-size: 0.78rem; opacity: 0.85; margin-top: 0.15rem; }
+        .qf-logo--light .qf-logo__name,
+        .qf-logo--light .qf-logo__name strong,
+        .qf-logo--light .qf-logo__sub { color: #ffffff; }
         .est-disponible { background: #e6f2ea; color: #1f6b45; padding: 0.15rem 0.45rem; border-radius: 4px; }
         .est-por_vencer { background: #fbf4e6; color: #8a5a00; padding: 0.15rem 0.45rem; border-radius: 4px; }
         .est-cuarentena { background: #e8f0f8; color: #2d5b8a; padding: 0.15rem 0.45rem; border-radius: 4px; }
@@ -27,38 +55,42 @@
     </style>
 </head>
 <body>
-    <header class="container">
-        <nav>
-            <ul>
-                <li><strong><a href="{{ route('inicio') }}">QosqoFarma</a></strong></li>
-            </ul>
-
-            @auth
+    @auth
+        <header class="top-bar">
+            <nav>
                 <ul>
-                    <li><a href="{{ route('inicio') }}">Inicio</a></li>
-                    <li><a href="{{ route('medicamentos.index') }}">Medicamentos</a></li>
-                    @if (auth()->user()->tieneRol('ADMIN_CENTRAL'))
-                        <li><a href="{{ route('establecimientos.index') }}">Establecimientos</a></li>
-                        <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
-                    @endif
-                    <li><a href="{{ route('inventarios.index') }}">Inventarios</a></li>
-                    <li><a href="{{ route('semaforo.index') }}">Semáforo</a></li>
-                    <li><a href="{{ route('kardex.index') }}">Movimientos</a></li>
-                    <li><a href="{{ route('dispensaciones.index') }}">Dispensación</a></li>
+                    <li>
+                        <a href="{{ route('inicio') }}" class="brand-link" aria-label="QosqoFarma Inicio">
+                            <x-logo size="sm" />
+                        </a>
+                    </li>
                 </ul>
+
                 <ul>
-                    <li><small>{{ auth()->user()->name }} · {{ auth()->user()->nombreRol() }}</small></li>
+                    <li><a href="{{ route('inicio') }}" class="{{ request()->routeIs('inicio') ? 'activa' : '' }}">Inicio</a></li>
+                    <li><a href="{{ route('medicamentos.index') }}" class="{{ request()->routeIs('medicamentos.*') ? 'activa' : '' }}">Medicamentos</a></li>
+                    @if (auth()->user()->tieneRol('ADMIN_CENTRAL'))
+                        <li><a href="{{ route('establecimientos.index') }}" class="{{ request()->routeIs('establecimientos.*') ? 'activa' : '' }}">Establecimientos</a></li>
+                        <li><a href="{{ route('usuarios.index') }}" class="{{ request()->routeIs('usuarios.*') ? 'activa' : '' }}">Usuarios</a></li>
+                    @endif
+                    <li><a href="{{ route('inventarios.index') }}" class="{{ request()->routeIs('inventarios.*') ? 'activa' : '' }}">Inventarios</a></li>
+                    <li><a href="{{ route('semaforo.index') }}" class="{{ request()->routeIs('semaforo.*') ? 'activa' : '' }}">Semáforo</a></li>
+                    <li><a href="{{ route('kardex.index') }}" class="{{ request()->routeIs('kardex.*') ? 'activa' : '' }}">Movimientos</a></li>
+                    <li><a href="{{ route('dispensaciones.index') }}" class="{{ request()->routeIs('dispensaciones.*') ? 'activa' : '' }}">Dispensación</a></li>
+                </ul>
+
+                <ul>
+                    <li class="user-badge"><small>{{ auth()->user()->name }} · {{ auth()->user()->nombreRol() }}</small></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="secondary outline">Salir</button>
                         </form>
                     </li>
-                    
                 </ul>
-            @endauth
-        </nav>
-    </header>
+            </nav>
+        </header>
+    @endauth
 
     <main class="container">
         @if (session('ok'))
