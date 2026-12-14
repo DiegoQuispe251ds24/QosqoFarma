@@ -7,7 +7,9 @@ use App\Http\Requests\UpdateInventarioRequest;
 use App\Models\Establecimiento;
 use App\Models\Inventario;
 use App\Models\Medicamento;
+use App\Models\MovimientoInventario;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
@@ -72,9 +74,23 @@ class InventarioController extends Controller
 
     public function store(StoreInventarioRequest $request)
     {
-        $inventario = Inventario::create($request->validated() + [
-            'estado' => 'disponible',
-        ]);
+        $inventario = DB::transaction(function () use ($request) {
+            $inventario = Inventario::create($request->validated() + [
+                'estado' => 'disponible',
+            ]);
+
+            MovimientoInventario::registrar(
+                inventario: $inventario,
+                tipo: 'entrada',
+                cantidad: (int) $inventario->stock,
+                stockAnterior: 0,
+                stockNuevo: (int) $inventario->stock,
+                userId: $request->user()->id,
+                motivo: 'Registro inicial de lote'
+            );
+
+            return $inventario;
+        });
 
         return redirect()->route('inventarios.show', $inventario)
             ->with('ok', "Lote {$inventario->lote} registrado correctamente.");
@@ -86,8 +102,14 @@ class InventarioController extends Controller
 
         $inventario->load(['establecimiento', 'medicamento']);
 
+        $movimientos = MovimientoInventario::where('inventario_id', $inventario->id)
+            ->with(['usuario', 'dispensacion'])
+            ->latest()
+            ->get();
+
         return view('inventarios.show', [
-            'inventario' => $inventario,
+            'inventario'  => $inventario,
+            'movimientos' => $movimientos,
         ]);
     }
 
@@ -102,7 +124,27 @@ class InventarioController extends Controller
     {
         Gate::authorize('update', $inventario);
 
-        $inventario->update($request->validated());
+        DB::transaction(function () use ($request, $inventario) {
+            $stockAnterior = (int) $inventario->stock;
+
+            $inventario->update($request->validated());
+
+            $stockNuevo = (int) $inventario->stock;
+
+            if ($stockNuevo !== $stockAnterior) {
+                $esPositivo = $stockNuevo > $stockAnterior;
+
+                MovimientoInventario::registrar(
+                    inventario: $inventario,
+                    tipo: $esPositivo ? 'ajuste_positivo' : 'ajuste_negativo',
+                    cantidad: abs($stockNuevo - $stockAnterior),
+                    stockAnterior: $stockAnterior,
+                    stockNuevo: $stockNuevo,
+                    userId: $request->user()->id,
+                    motivo: 'Ajuste manual en edición de lote'
+                );
+            }
+        });
 
         return redirect()->route('inventarios.show', $inventario)
             ->with('ok', "Lote {$inventario->lote} actualizado correctamente.");
@@ -121,12 +163,38 @@ class InventarioController extends Controller
             'estado.in'       => 'La transición de estado solicitada no está permitida (RN05).',
         ]);
 
-        $actualizacion = ['estado' => $datos['estado']];
-        if ($datos['estado'] === 'agotado') {
-            $actualizacion['stock'] = 0;
-        }
+        DB::transaction(function () use ($request, $inventario, $datos) {
+            $stockAnterior = (int) $inventario->stock;
+            $actualizacion = ['estado' => $datos['estado']];
 
-        $inventario->update($actualizacion);
+            if ($datos['estado'] === 'agotado') {
+                $actualizacion['stock'] = 0;
+            }
+
+            $inventario->update($actualizacion);
+
+            if ($datos['estado'] === 'agotado' && $stockAnterior > 0) {
+                MovimientoInventario::registrar(
+                    inventario: $inventario,
+                    tipo: 'ajuste_negativo',
+                    cantidad: $stockAnterior,
+                    stockAnterior: $stockAnterior,
+                    stockNuevo: 0,
+                    userId: $request->user()->id,
+                    motivo: 'Lote marcado como agotado'
+                );
+            } elseif ($datos['estado'] === 'retirado' && $stockAnterior > 0) {
+                MovimientoInventario::registrar(
+                    inventario: $inventario,
+                    tipo: 'baja',
+                    cantidad: $stockAnterior,
+                    stockAnterior: $stockAnterior,
+                    stockNuevo: $stockAnterior,
+                    userId: $request->user()->id,
+                    motivo: 'Lote retirado de circulación'
+                );
+            }
+        });
 
         return redirect()->route('inventarios.show', $inventario)
             ->with('ok', "Estado del lote {$inventario->lote} actualizado a " . ucfirst(str_replace('_', ' ', $datos['estado'])) . '.');

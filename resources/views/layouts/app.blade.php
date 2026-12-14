@@ -43,6 +43,7 @@
                     @endif
                     <li><a href="{{ route('inventarios.index') }}">Inventarios</a></li>
                     <li><a href="{{ route('semaforo.index') }}">Semáforo</a></li>
+                    <li><a href="{{ route('kardex.index') }}">Movimientos</a></li>
                 </ul>
                 <ul>
                     <li><small>{{ auth()->user()->name }} · {{ auth()->user()->nombreRol() }}</small></li>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\EstablecimientoController;
 use App\Http\Controllers\InventarioController;
+use App\Http\Controllers\KardexController;
 use App\Http\Controllers\MedicamentoController;
 use App\Http\Controllers\SemaforoController;
 use App\Http\Controllers\SesionController;
@@ -58,4 +59,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/semaforo', [SemaforoController::class, 'index'])
         ->name('semaforo.index');
+
+    Route::get('/kardex', [KardexController::class, 'index'])
+        ->name('kardex.index');
 });

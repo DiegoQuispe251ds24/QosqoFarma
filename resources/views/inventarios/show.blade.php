@@ -89,6 +89,43 @@
         @can('update', $inventario)
             <a href="{{ route('inventarios.edit', $inventario) }}" role="button">Editar lote</a>
         @endcan
+        <article>
+        <header><strong>Historial de movimientos de este lote ({{ $movimientos->count() }})</strong></header>
+        @if ($movimientos->isEmpty())
+            <p><small>Aún no hay movimientos registrados para este lote.</small></p>
+        @else
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                        <th>Stock</th>
+                        <th>Responsable / Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($movimientos as $mov)
+                        @php $esEntrada = in_array($mov->tipo, ['entrada', 'ajuste_positivo']); @endphp
+                        <tr>
+                            <td>{{ $mov->created_at->format('d/m/Y H:i') }}</td>
+                            <td>{{ $mov->etiquetaTipo() }}</td>
+                            <td><strong>{{ $esEntrada ? '+' : '-' }}{{ $mov->cantidad }}</strong></td>
+                            <td>{{ $mov->stock_anterior }} → <strong>{{ $mov->stock_nuevo }}</strong></td>
+                            <td>
+                                {{ $mov->usuario->name }}
+                                @if ($mov->dispensacion)
+                                    · <code>{{ $mov->dispensacion->codigo }}</code>
+                                @elseif ($mov->motivo)
+                                    · <small>{{ $mov->motivo }}</small>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </article>
         <a href="{{ route('inventarios.index') }}">Volver al listado</a>
     </div>
 @endsection
